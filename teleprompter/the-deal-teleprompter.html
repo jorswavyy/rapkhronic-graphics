@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>THE DEAL Teleprompter</title>
+<style>
+:root{--red:#E0242B;--pink:#FF8FA0}
+*{box-sizing:border-box}body{margin:0;background:#000;color:#fff;font-family:Segoe UI,Arial,sans-serif;padding:18px 24px}
+h1{margin:0;font-size:28px;letter-spacing:1px}h1 span{color:var(--red)}
+.sub{color:#aaa;font-size:14px;margin-top:4px}
+#eps{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.ep{flex:1 1 220px;max-width:310px;text-align:left;background:#111;color:#fff;border:2px solid #333;border-radius:10px;padding:10px 14px;cursor:pointer;font-family:inherit}
+.ep.on{border-color:var(--red);background:#000}.ep b{display:block;font-size:15px}.ep small{opacity:.7}
+#legend{display:flex;flex-wrap:wrap;gap:18px;margin-top:12px;font-size:14px;color:#ccc}
+#wrap{position:relative;margin-top:10px}
+#panel{background:#000;border:2px solid var(--red);border-radius:16px;height:62vh;min-height:360px;overflow-y:auto;padding:0 40px;scroll-behavior:smooth}
+.sec{font-size:13px;letter-spacing:2px;color:var(--red);font-weight:700;text-transform:uppercase;margin:16px 0 6px}
+.line{font-weight:600;line-height:1.9;transition:opacity .2s}.line.past{opacity:.45}
+.w{position:relative;display:inline-block;margin-right:.28em}
+.t{color:#d8d8d8}.read .t{color:#7a7a7a}.cur .t{color:#fff;text-shadow:0 0 14px var(--red);border-bottom:4px solid var(--red)}
+.hard .t{text-decoration:underline dotted var(--red);text-underline-offset:8px}
+.hint{position:absolute;left:0;top:-.32em;font-size:.3em;min-width:max-content;color:var(--pink);font-weight:500;white-space:nowrap}
+.br{color:var(--pink);font-weight:700}.st{color:var(--red);font-weight:900}
+.bm{color:var(--pink);font-size:.45em;margin-left:4px}.sm{color:var(--red);font-size:.35em;margin-left:6px;vertical-align:middle}
+.read .br,.read .st,.read .bm,.read .sm,.read .hint{opacity:.5}
+#cd{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;background:rgba(0,0,0,.85);border-radius:16px}
+#cd b{font-size:160px;color:var(--red);line-height:1}
+#end{position:absolute;left:0;right:0;bottom:20px;text-align:center;display:none}#end span{background:var(--red);padding:8px 18px;border-radius:8px;font-weight:700;font-size:20px}
+#ctl{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center;font-size:14px;color:#ccc}
+button.c{background:#000;color:#fff;border:1px solid #444;border-radius:8px;padding:10px 16px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit}
+button.c.p{background:var(--red);border-color:var(--red)}
+input[type=range]{accent-color:var(--red)}
+.k{color:#888;font-size:13px;margin-top:8px}
+:fullscreen{padding:10px 20px}:fullscreen #panel{height:80vh}
+</style></head><body>
+<h1>THE DEAL <span>Teleprompter</span></h1>
+<div class="sub">Pick an episode, press Space (or Play), count down 3-2-1, then read along.</div>
+<div id="eps"></div>
+<div id="legend">
+<span><span style="border-bottom:3px solid var(--red)">word</span> reading now</span>
+<span><span class="br">, &#9697;</span> comma: quick breath</span>
+<span><span class="st">. &#9632;</span> period / ? / !: full stop</span>
+<span><span style="text-decoration:underline dotted var(--red)">name</span> slow down (hint above)</span>
+</div>
+<div id="wrap"><div id="panel"></div><div id="cd"><b id="cdn">3</b><div style="font-size:18px;margin-top:12px">Hit record in Voice Memos</div></div><div id="end"><span>END OF EPISODE &middot; stop recording</span></div></div>
+<div id="ctl">
+<button class="c p" id="play">Play</button><button class="c" id="rs">Restart</button><button class="c" id="bk">Back a line</button><button class="c" id="fw">Forward a line</button><button class="c" id="fs">Fullscreen</button>
+<label>Speed <span id="wv">150</span> wpm <input id="wpm" type="range" min="100" max="200" step="5" value="150"></label>
+<label>Text size <span id="sv">44</span>px <input id="size" type="range" min="28" max="72" step="2" value="44"></label>
+<span id="pos"></span>
+</div>
+<div class="k" id="note"></div>
+<div class="k">Keys: Space play/pause &middot; Up/Left back a line &middot; Down/Right forward a line &middot; F fullscreen.</div>
+<script>
+var R="Rapkhronic|RAP-kron-ik";
+var EPS=[
+{t:"EP. 02 · Dr. Dre & Beats",topic:"Dr. Dre, Jimmy Iovine and Apple's $3 billion Beats deal",note:"",
+hard:[R,"Jimmy Iovine|eye-oh-VEE-nee","Iovine|eye-oh-VEE-nee","Carlyle|CAR-lyle","three billion dollar","three billion dollars","five hundred million dollars","over one billion","May twenty fourteen","twenty thirteen","six hundred twenty million dollars","twenty-four","four hundred million","Forbes estimated","reportedly"],
+s:[["Hook","His biggest check didn't come from a record. It came from headphones."],["Episode intro","This is Rapkhronic: The Deal. Episode two. Dr. Dre, and the three billion dollar Beats deal."],["The deal","Dre and Jimmy Iovine built Beats. In twenty thirteen, the investment firm Carlyle reportedly put in five hundred million dollars, valuing it at over one billion. Then, in May twenty fourteen, Apple agreed to buy it. For three billion dollars."],["The run","Forbes estimated Dre's pre-tax earnings at six hundred twenty million dollars. More than the other twenty-four artists on its hip-hop list, combined."],["The catch","Here's the catch. Not all of it was cash. About four hundred million was set to vest over time. And Dre and Iovine went to work at Apple."],["The twist","The twist? Apple wasn't only buying headphones. It was buying a streaming service, Beats Music. A year later, Apple Music launched."],["Takeaway","The take: the music built the name. The company built the fortune."],["Debate + CTA","So what's the bigger move: owning your masters, or owning the business around them? Drop it in the comments. Follow @rapkhronic_ for more."]]},
+{t:"EP. 03 · Chance the Rapper",topic:"Chance the Rapper, the independent Coloring Book and the first streaming-only Grammy",note:"Say Chance the Rapper in full, not Chano.",
+hard:[R,"Chance the Rapper|in full, not Chano","Coloring Book","May twenty sixteen","twenty seventeen","Billboard 200|two hundred","half a million dollars","streaming-only","SoundCloud","He's said"],
+s:[["Hook","No label. No price tag. Three Grammys."],["Episode intro","This is Rapkhronic: The Deal. Episode three. Chance the Rapper, and the free mixtape that won a Grammy."],["The deal","Chance never signed a label deal. He's said he met with the three major labels, and chose to give his work away with no limits. He kept his copyrights."],["The run","May twenty sixteen: Coloring Book debuted at number eight on the Billboard 200. The first album ever to chart on streams alone. Then, at the twenty seventeen Grammys, it won Best Rap Album. The first streaming-only album to win."],["The catch","Here's the catch. Free music doesn't pay the bills. He's said he makes his money from touring and merch."],["The twist","The twist? He's said Apple paid him half a million dollars and a commercial, for a two-week exclusive. That was the whole deal. After two weeks, it was free on SoundCloud."],["Takeaway","The take: take the cash. Keep the control."],["Debate + CTA","So does Chance prove independence can beat the system, or was he a one-of-one? Drop it in the comments. Follow @rapkhronic_ for more."]]},
+{t:"EP. 04 · Bad Bunny & Rimas",topic:"Bad Bunny, Rimas Entertainment and the independent label that won Album of the Year",note:"",
+hard:[R,"Rimas Entertainment|REE-mahs","Rimas|REE-mahs","Noah Assad|NO-ah ah-SAHD","The Orchard|like the fruit tree","Un Verano Sin Ti|oon beh-RAH-no seen TEE","Debí Tirar Más Fotos|deh-BEE tee-RAHR mahs FOH-tohs","twenty twenty-two","twenty twenty-three","February twenty twenty-six","four hundred thirty-five million dollars","reportedly","has said"],
+s:[["Hook","The big labels came calling. His team stayed independent."],["Episode intro","This is Rapkhronic: The Deal. Episode four. Bad Bunny, and the independent label behind him."],["The deal","He records for Rimas Entertainment, an independent label distributed by The Orchard. Its CEO, Noah Assad, has said he owns all or part of the label's masters, and won't give up ownership."],["The run","In twenty twenty-two, Un Verano Sin Ti finished number one on Billboard's year-end album chart. The first all-Spanish album to do it. His tours that year grossed about four hundred thirty-five million dollars. A record."],["The catch","Here's the catch. Independent didn't mean alone. The Orchard is owned by Sony. And in twenty twenty-three, Sony reportedly took a minority stake in Rimas."],["The twist","The twist? February twenty twenty-six. Debí Tirar Más Fotos won Album of the Year. The first all-Spanish album ever to win it. The label on the credit: Rimas."],["Takeaway","The take: use the big machines. Don't hand over the keys."],["Debate + CTA","So is a label with Sony in the mix still independent? Drop it in the comments. Follow @rapkhronic_ for more."]]},
+{t:"EP. 05 · Taylor Swift",topic:"Taylor Swift, the re-recordings and buying her masters back",note:"Taylor's Version is the official name of the re-recordings.",
+hard:[R,"Taylor's Version|official name","Big Machine","twenty nineteen","twenty twenty-five","In twenty twenty,","three hundred million dollars","Nineteen Eighty-Nine|the album 1989","one and a half million units","Billboard 200|two hundred","reportedly","She's said"],
+s:[["Hook","Her masters were sold. So she made new ones."],["Episode intro","This is Rapkhronic: The Deal. Episode five. Taylor Swift, and the masters she got back."],["The deal","Taylor's first six albums were owned by her old label, Big Machine. In twenty nineteen, that label was sold, and her masters went with it. In twenty twenty, they were reportedly sold again. For more than three hundred million dollars."],["The run","So she re-recorded them. Taylor's Version. Fearless, Red, Speak Now, and Nineteen Eighty-Nine. All four debuted at number one on the Billboard 200. Nineteen Eighty-Nine opened with over one and a half million units."],["The catch","Here's the catch. It took years. Four re-records, and the originals still had an owner."],["The twist","The twist? In May twenty twenty-five, she announced she'd bought the masters back. The price? Not disclosed. She's said fan support and the Eras Tour made it possible."],["Takeaway","The take: ownership is a long game. She played it for six years."],["Debate + CTA","So was re-recording the smartest move in music, or just the long way around? Drop it in the comments. Follow @rapkhronic_ for more."]]}
+];
+var $=function(i){return document.getElementById(i)};
+var ep=0,words=[],lines=[],els=[],lineEls=[],pos=0,playing=false,timer=null,cdTimer=null,wpm=150;
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+function build(){
+ var E=EPS[ep];words=[];lines=[];
+ var hard=E.hard.map(function(h){var p=h.split("|");return{p:p[0],hint:p[1]}}).sort(function(a,b){return b.p.length-a.p.length});
+ E.s.forEach(function(sec){
+  var st=sec[1].replace(/Dr\./g,"Dr\u2024");var sents=st.match(/[^.?!]+[.?!]+/g)||[st];
+  sents.forEach(function(sent,si){
+   var text=sent.trim(),marks=[];
+   hard.forEach(function(h){var i=text.indexOf(h.p);while(i>=0){var b=i+h.p.length;if(!marks.some(function(m){return i<m.b&&b>m.a}))marks.push({a:i,b:b,hint:h.hint});i=text.indexOf(h.p,b)}});
+   var start=words.length,re=/\S+/g,m;
+   while((m=re.exec(text))){var pm=m[0].match(/^(.*?)([.,?!:;]*)$/),pu=pm[2];
+    var k=/[.?!]/.test(pu)?"stop":/[,:;]/.test(pu)?"breath":"none";
+    var mk=marks.filter(function(x){return m.index>=x.a&&m.index<x.b})[0];
+    words.push({w:pm[1],p:pu,k:k,hard:!!mk,hint:mk&&mk.a===m.index?mk.hint:"",line:lines.length})}
+   lines.push({sec:sec[0],first:si===0,start:start,end:words.length});
+  });
+ });
+ var h='<div style="height:120px"></div>';
+ lines.forEach(function(l,li){
+  if(l.first)h+='<div class="sec">'+esc(l.sec)+'</div>';
+  h+='<div class="line" id="L'+li+'">';
+  for(var i=l.start;i<l.end;i++){var w=words[i];
+   h+='<span class="w'+(w.hard?' hard':'')+'" id="W'+i+'">'+(w.hint?'<span class="hint">'+esc(w.hint)+'</span>':'')+'<span class="t">'+esc(w.w)+'</span>';
+   if(w.p)h+='<span class="'+(w.k==="stop"?"st":w.k==="breath"?"br":"")+'">'+w.p+'</span>';
+   if(w.k==="breath")h+='<span class="bm">&#9697;</span>';if(w.k==="stop")h+='<span class="sm">&#9632;</span>';
+   h+='</span>'}
+  h+='</div>'});
+ h+='<div style="height:50vh"></div>';
+ $("panel").innerHTML=h;
+ els=words.map(function(_,i){return $("W"+i)});lineEls=lines.map(function(_,i){return $("L"+i)});
+ $("note").textContent=E.note?"Note: "+E.note:"";
+ document.querySelectorAll(".ep").forEach(function(b,i){b.className="ep"+(i===ep?" on":"")});
+ pos=0;render(true);
+}
+var lastLine=-1;
+function curLine(){return pos>=words.length?lines.length-1:words[pos].line}
+function render(force){
+ for(var i=0;i<els.length;i++){var c=i<pos?"read":i===pos?"cur":"";var base="w"+(words[i].hard?" hard":"")+(c?" "+c:"");if(els[i].className!==base)els[i].className=base}
+ var cl=curLine();
+ if(cl!==lastLine||force){lineEls.forEach(function(e,i){e.className="line"+(i<cl?" past":"")});
+  var p=$("panel");p.scrollTop=Math.max(0,lineEls[cl].offsetTop-p.clientHeight/3);lastLine=cl}
+ $("pos").textContent="Line "+(cl+1)+" of "+lines.length+" · "+lines[cl].sec;
+ $("end").style.display=(pos>=words.length&&!playing)?"block":"none";
+ $("play").textContent=playing?"Pause":cdTimer?"Cancel":"Play";
+}
+function tick(){
+ if(!playing)return;
+ if(pos>=words.length){playing=false;render();return}
+ var w=words[pos],d=60000/wpm+(w.k==="stop"?800:w.k==="breath"?350:0);
+ timer=setTimeout(function(){pos++;render();tick()},d);
+}
+function stop(){playing=false;clearTimeout(timer);clearInterval(cdTimer);cdTimer=null;$("cd").style.display="none"}
+function toggle(){
+ if(playing){stop();render();return}
+ if(cdTimer){stop();render();return}
+ if(pos>=words.length)pos=0;
+ var n=3;$("cdn").textContent=n;$("cd").style.display="flex";
+ cdTimer=setInterval(function(){n--;if(n>0){$("cdn").textContent=n}else{clearInterval(cdTimer);cdTimer=null;$("cd").style.display="none";playing=true;render();tick()}},1000);
+ render();
+}
+function step(d){var was=playing;stop();var t=Math.min(lines.length-1,Math.max(0,curLine()+d));pos=lines[t].start;render();if(was){playing=true;render();tick()}}
+EPS.forEach(function(e,i){var b=document.createElement("button");b.className="ep";b.innerHTML="<b>"+esc(e.t)+"</b><small>"+esc(e.topic)+"</small>";b.onclick=function(){stop();ep=i;build();b.blur()};$("eps").appendChild(b)});
+$("play").onclick=function(){toggle();this.blur()};$("rs").onclick=function(){stop();pos=0;render(true);this.blur()};
+$("bk").onclick=function(){step(-1);this.blur()};$("fw").onclick=function(){step(1);this.blur()};
+$("fs").onclick=function(){this.blur();if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(function(){})};
+$("wpm").oninput=function(){wpm=+this.value;$("wv").textContent=wpm};
+$("size").oninput=function(){$("panel").style.fontSize=this.value+"px";$("sv").textContent=this.value;render(true)};
+document.addEventListener("keydown",function(e){
+ if(e.target&&e.target.tagName==="INPUT"&&e.key!==" ")return;
+ if(e.key===" "){e.preventDefault();toggle()}
+ else if(e.key==="ArrowUp"||e.key==="ArrowLeft"){e.preventDefault();step(-1)}
+ else if(e.key==="ArrowDown"||e.key==="ArrowRight"){e.preventDefault();step(1)}
+ else if(e.key==="f"||e.key==="F"){$("fs").click()}
+});
+$("panel").style.fontSize="44px";build();
+</script></body></html>
